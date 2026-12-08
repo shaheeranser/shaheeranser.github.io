@@ -16,19 +16,12 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       <header className="site-header">
         <div className="header-inner">
           <Link className="brand" href="/" aria-label="Muhammad Shaheer — home">
-            <span className="brand-mark" aria-hidden="true">
-              ~/
-            </span>
-            shaheer<span className="brand-accent">anser</span>
+            {profile.handle}
           </Link>
 
           <NavLinks />
 
           <div className="header-actions">
-            <span className="status-pill">
-              <span className="status-dot" aria-hidden="true" />
-              <span className="status-text">open to work</span>
-            </span>
             <ThemeToggle />
             <a className="btn btn-sm header-resume" href={profile.resume} download>
               <Download />
@@ -46,7 +39,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="footer-inner">
           <div className="footer-brand-block">
             <Link className="footer-brand" href="/">
-              shaheer<span>anser</span>
+              {profile.handle}
             </Link>
             <p>
               {profile.role} · {profile.location}
@@ -68,7 +61,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           <p className="footer-meta">
-            © {year} Muhammad Shaheer · static export on GitHub Pages · refreshed daily
+            © {year} Muhammad Shaheer
           </p>
         </div>
       </footer>

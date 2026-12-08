@@ -6,7 +6,7 @@ import { contactLinks, profile } from "@/lib/content";
 export function Contact() {
   return (
     <section className="sect" id="contact">
-      <SectionHeader index="04" eyebrow="contact" title="Let's build" accent="something." />
+      <SectionHeader title="Contact" />
 
       <div className="contact-grid">
         <div className="contact-primary">
@@ -20,8 +20,8 @@ export function Contact() {
           </a>
 
           <p className="contact-note">
-            Email reaches me directly. Tell me what you are building, what is stuck, or what
-            role you have in mind.
+            Email me about engineering roles, backend or deployment projects, and open-source
+            collaboration. For contract work, a short note about the system and what you need is enough.
           </p>
 
           <div className="contact-actions">

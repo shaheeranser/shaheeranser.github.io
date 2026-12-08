@@ -1,3 +1,5 @@
+import { watcherTalk } from "@/lib/content";
+
 // Project case studies. One entry per project; the /projects/[slug] route renders
 // whatever is here, so adding a project is a single object — no new plumbing.
 
@@ -53,6 +55,7 @@ export type Project = {
   slug: string;
   name: string;
   tagline: string;
+  searchTitle: string;
   summary: string;
   status: string;
   stack: string[];
@@ -67,98 +70,50 @@ const installCommand =
 
 export const caseStudies: Project[] = [
   {
-    slug: "exam-proctor",
-    name: "Exam Proctoring Platform",
-    tagline: "Proctoring that never leaves the browser.",
+    slug: "reamify",
+    name: "Reamify",
+    tagline: "Streaming PDF table extraction to Excel in Node.js.",
+    searchTitle: "Reamify: Streaming PDF tables to Excel in Node.js",
     summary:
-      "An LTI 1.3 exam platform that launches inside Moodle and proctors exams with nothing to install. Detection runs in a web worker on the student's device, so no video leaves the machine — only flagged incident snapshots are kept, on a server the school runs itself.",
-    status: "Apache-2.0 · final-year project, piloted",
-    stack: ["LTI 1.3", "TypeScript", "React", "Express", "MongoDB", "Docker"],
+      "An open-source library that reconstructs rows and columns from PDF pages and writes them to Excel incrementally, with diagnostic warnings for uncertain extraction.",
+    status: "Published npm package · MIT",
+    stack: ["TypeScript", "Node.js", "ExcelJS", "pdf-inspector"],
     links: [
-      {
-        label: "GitHub",
-        href: "https://github.com/shaheeranser/exam-proctor",
-        kind: "repo",
-      },
+      { label: "Source on GitHub", href: "https://github.com/shaheeranser/reamify", kind: "repo" },
+      { label: "npm package", href: "https://www.npmjs.com/package/@shaheeranser/reamify", kind: "live" },
     ],
     body: [
       {
         kind: "prose",
+        heading: "The problem",
         paragraphs: [
-          "Online exams need supervision, and the usual answers are both awkward. A desktop client has to be installed and maintained on every machine in a lab; a cloud proctoring service streams webcam video off-site, which is hard to justify to students and hard to defend on privacy.",
-          "This platform takes the opposite route. It is an LTI 1.3 tool, so from the student's side there is nothing to install and nothing new to learn: they click the exam in Moodle and it opens. Detection runs entirely in the browser, in a web worker, and the video never leaves the device. Only the moments that matter are kept, as snapshots on a server the school runs itself.",
+          "PDFs describe where text appears on a page. They often lack the row and column structure a spreadsheet needs. Long reports add another complication: tables can span pages, with headings repeated on each page.",
+          "I built Reamify to recover that structure and export usable XLSX workbooks without keeping all extracted pages and workbook rows in memory at once.",
         ],
       },
       {
         kind: "steps",
-        heading: "From a Moodle click to a graded result",
-        intro:
-          "One Express service is the LTI tool, the API and the host for the React client; MongoDB, MinIO and Caddy run alongside it in Docker.",
+        heading: "From PDF page to workbook row",
         items: [
-          {
-            title: "Launch",
-            text: "Moodle sends an LTI 1.3 launch. Instructors are routed to the teacher views, everyone else to the exam — the role, course and user come from the LMS, not from a second account.",
-          },
-          {
-            title: "Build",
-            text: "Teachers write quizzes inside the tool: questions, options, correct answers and per-question scores, with a draft/publish flow, an optional schedule and duration, and access limited to a course enrolment or an explicit allowlist.",
-          },
-          {
-            title: "Proctor",
-            text: "During the attempt a web worker runs face detection, multiple-person detection and presence checks with MediaPipe Tasks Vision, TensorFlow.js and face-api, alongside visibility and tab-switch guards. All of it is computed on the device.",
-          },
-          {
-            title: "Strike",
-            text: "Violations accumulate against a configurable soft-violation limit. Soft and hard incidents are separate severities, so a glance away and a second person on screen are not treated the same.",
-          },
-          {
-            title: "Snapshot",
-            text: "An identity snapshot is taken at the start and a frame is captured on each incident, then uploaded to a self-hosted MinIO bucket. The continuous video stream is never uploaded.",
-          },
-          {
-            title: "Review and grade",
-            text: "Teachers watch in-progress attempts over server-sent events, pause or resume a single attempt, and review flagged attempts to uphold, dismiss or grant a retest. Scoring is automatic and the final grade is passed back to Moodle over LTI AGS, with retries.",
-          },
+          { title: "Read pages in batches", text: "Use pdf-inspector to read text and its geometry in small batches." },
+          { title: "Reconstruct tables", text: "Group text into table regions, infer rows and columns, and reconcile repeated headers when a table spans pages." },
+          { title: "Stream the workbook", text: "Write rows incrementally through ExcelJS. Page data that exceeds the configured buffer spills to a temporary file." },
         ],
       },
       {
-        kind: "list",
-        heading: "What is actually there",
-        tone: "built",
-        items: [
-          "An LTI 1.3 tool (ltijs) that launches from Moodle and returns grades through LTI AGS.",
-          "Browser-side detection in a web worker: face, multiple-person, presence, and visibility/tab-switch guards.",
-          "An incident model with soft and hard severity and a configurable strike limit.",
-          "Self-hosted snapshot storage in MinIO, with an identity snapshot taken at exam start.",
-          "A teacher quiz builder, scheduling, enrolment/allowlist control, and a live dashboard of running attempts.",
-          "A Docker Compose stack (Express, MongoDB, MinIO, Caddy) and a one-shot EC2 deploy script that provisions Let's Encrypt certificates.",
-        ],
-      },
-      {
-        kind: "list",
-        heading: "Where this stands",
-        intro:
-          "This was a final-year project and it has been piloted rather than rolled out, so the honest position matters more than a pitch.",
-        tone: "gap",
-        items: [
-          "Piloted, not production: it has been demonstrated end to end against a real Moodle instance, but it has not run a full real exam cycle.",
-          "Detection is heuristic. It narrows the obvious cases; it is not a claim of cheating-proofness, and a flagged incident is a prompt for a human to review, not an automatic verdict.",
-          "Setup is heavier than a typical web app: it needs two external Docker networks and a registered LTI tool. The cold-start walkthrough lives in SETUP.md.",
+        kind: "prose",
+        heading: "Trade-offs and limits",
+        paragraphs: [
+          "The default extraction mode groups text using its position. The optional auto mode also uses native table detection and rejects candidate results that would lose text relative to the JavaScript baseline.",
+          "PDF layout varies, so callers can collect warnings and diagnostics to inspect uncertain extraction. For large documents, writing to a file or stream avoids retaining the finished workbook as an in-memory buffer.",
         ],
       },
       {
         kind: "links",
-        heading: "Read the code",
+        heading: "Source and benchmarks",
         items: [
-          {
-            label: "Repository",
-            href: "https://github.com/shaheeranser/exam-proctor",
-          },
-          {
-            label: "Cold-start walkthrough, including the local Moodle/LTI environment",
-            href: "https://github.com/shaheeranser/exam-proctor/blob/main/SETUP.md",
-            tag: "docs",
-          },
+          { label: "Reamify README and benchmark notes", href: "https://github.com/shaheeranser/reamify#memory-and-performance" },
+          { label: "Proposed upstream table-detection optimization", href: "https://github.com/firecrawl/pdf-inspector/pull/613" },
         ],
       },
     ],
@@ -166,14 +121,16 @@ export const caseStudies: Project[] = [
   {
     slug: "watcher",
     name: "watcher",
-    tagline: "Your logs already know what broke.",
+    tagline: "Self-hosted crash analysis with a local model.",
+    searchTitle: "Watcher: Self-hosted crash analysis with Ollama",
     summary:
-      "A self-hosted daemon that reads your application logs, notices crashes on its own, and explains them in plain English using a small local model. No cloud calls, no API keys.",
-    status: "MIT · pre-1.0",
+      "A self-hosted daemon that reads your application logs, notices crashes on its own, and explains them in plain English using a local Ollama model. Crash analysis runs on the host.",
+    status: "Release candidate · MIT",
     stack: ["Go", "Docker", "Ollama", "SQLite", "systemd"],
     logo: "/projects/watcher.svg",
     links: [
       { label: "GitHub", href: "https://github.com/shaheeranser/watcher", kind: "repo" },
+      { label: watcherTalk.event, href: watcherTalk.href, kind: "extra" },
       {
         label: "Medium",
         href: "https://medium.com/@shaheer.anser/can-a-small-local-llm-catch-your-apps-crashes-before-you-do-933e5f33e875",
@@ -277,7 +234,7 @@ export const caseStudies: Project[] = [
         kind: "list",
         heading: "Where this actually is",
         intro:
-          "Watcher is pre-1.0 and currently published as a release candidate. It is tested against real services rather than declared finished, so here is the real position rather than a pitch.",
+          "Watcher is published as a pre-1.0 release candidate. The project documents tested behavior and remaining integration checks below.",
         tone: "built",
         items: [
           "The engine, its runtime, and crash deduplication.",
@@ -339,12 +296,111 @@ export const caseStudies: Project[] = [
     ],
   },
   {
+    slug: "exam-proctor",
+    name: "Exam Proctoring Platform",
+    tagline: "LTI 1.3 integration with Moodle and browser-based detection.",
+    searchTitle: "Moodle exam proctoring with LTI 1.3",
+    summary:
+      "An LTI 1.3 exam platform that launches inside Moodle and proctors exams with nothing to install. Detection runs in a web worker on the student's device, so no video leaves the machine — only flagged incident snapshots are kept, on a server the school runs itself.",
+    status: "Moodle pilot · Apache-2.0",
+    stack: ["LTI 1.3", "TypeScript", "React", "Express", "MongoDB", "Docker"],
+    links: [
+      {
+        label: "GitHub",
+        href: "https://github.com/shaheeranser/exam-proctor",
+        kind: "repo",
+      },
+    ],
+    body: [
+      {
+        kind: "prose",
+        paragraphs: [
+          "Online exams need supervision, and the usual answers are both awkward. A desktop client has to be installed and maintained on every machine in a lab; a cloud proctoring service streams webcam video off-site, which is hard to justify to students and hard to defend on privacy.",
+          "This platform takes the opposite route. It is an LTI 1.3 tool, so from the student's side there is nothing to install and nothing new to learn: they click the exam in Moodle and it opens. Detection runs entirely in the browser, in a web worker, and the video never leaves the device. Only the moments that matter are kept, as snapshots on a server the school runs itself.",
+        ],
+      },
+      {
+        kind: "steps",
+        heading: "From a Moodle click to a graded result",
+        intro:
+          "One Express service is the LTI tool, the API and the host for the React client; MongoDB, MinIO and Caddy run alongside it in Docker.",
+        items: [
+          {
+            title: "Launch",
+            text: "Moodle sends an LTI 1.3 launch. Instructors are routed to the teacher views, everyone else to the exam — the role, course and user come from the LMS, not from a second account.",
+          },
+          {
+            title: "Build",
+            text: "Teachers write quizzes inside the tool: questions, options, correct answers and per-question scores, with a draft/publish flow, an optional schedule and duration, and access limited to a course enrolment or an explicit allowlist.",
+          },
+          {
+            title: "Proctor",
+            text: "During the attempt a web worker runs face detection, multiple-person detection and presence checks with MediaPipe Tasks Vision, TensorFlow.js and face-api, alongside visibility and tab-switch guards. All of it is computed on the device.",
+          },
+          {
+            title: "Strike",
+            text: "Violations accumulate against a configurable soft-violation limit. Soft and hard incidents are separate severities, so a glance away and a second person on screen are not treated the same.",
+          },
+          {
+            title: "Snapshot",
+            text: "An identity snapshot is taken at the start and a frame is captured on each incident, then uploaded to a self-hosted MinIO bucket. The continuous video stream is never uploaded.",
+          },
+          {
+            title: "Review and grade",
+            text: "Teachers watch in-progress attempts over server-sent events, pause or resume a single attempt, and review flagged attempts to uphold, dismiss or grant a retest. Scoring is automatic and the final grade is passed back to Moodle over LTI AGS, with retries.",
+          },
+        ],
+      },
+      {
+        kind: "list",
+        heading: "What is actually there",
+        tone: "built",
+        items: [
+          "An LTI 1.3 tool (ltijs) that launches from Moodle and returns grades through LTI AGS.",
+          "Browser-side detection in a web worker: face, multiple-person, presence, and visibility/tab-switch guards.",
+          "An incident model with soft and hard severity and a configurable strike limit.",
+          "Self-hosted snapshot storage in MinIO, with an identity snapshot taken at exam start.",
+          "A teacher quiz builder, scheduling, enrolment/allowlist control, and a live dashboard of running attempts.",
+          "A Docker Compose stack (Express, MongoDB, MinIO, Caddy) and a one-shot EC2 deploy script that provisions Let's Encrypt certificates.",
+        ],
+      },
+      {
+        kind: "list",
+        heading: "Where this stands",
+        intro:
+          "This was a final-year project and it has been piloted rather than rolled out, so the honest position matters more than a pitch.",
+        tone: "gap",
+        items: [
+          "The pilot ran end to end against a Moodle instance. A full live exam cycle remains unverified.",
+          "Detection is heuristic. It narrows the obvious cases; it is not a claim of cheating-proofness, and a flagged incident is a prompt for a human to review, not an automatic verdict.",
+          "Setup is heavier than a typical web app: it needs two external Docker networks and a registered LTI tool. The cold-start walkthrough lives in SETUP.md.",
+        ],
+      },
+      {
+        kind: "links",
+        heading: "Read the code",
+        items: [
+          {
+            label: "Repository",
+            href: "https://github.com/shaheeranser/exam-proctor",
+          },
+          {
+            label: "Cold-start walkthrough, including the local Moodle/LTI environment",
+            href: "https://github.com/shaheeranser/exam-proctor/blob/main/SETUP.md",
+            tag: "docs",
+          },
+        ],
+      },
+    ],
+  },
+  {
     slug: "hijri-api",
     name: "hijri-api",
-    tagline: "Verified, auditable Hijri dates as static JSON.",
+    tagline: "Pakistan’s Hijri calendar and prayer-time data as static JSON.",
+    searchTitle: "Pakistan Hijri calendar and prayer time API",
     summary:
       "Open Hijri calendar and prayer time data for Pakistan: a verified, auditable archive of sighted month starts with confidence levels, served as static JSON.",
-    status: "MIT · static JSON API",
+    status: "Published dataset · MIT",
     stack: ["TypeScript", "JSON", "GitHub Actions"],
     links: [
       { label: "GitHub", href: "https://github.com/pakistan-hijri/hijri-api", kind: "repo" },

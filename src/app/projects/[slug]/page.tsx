@@ -1,3 +1,4 @@
+import { profile } from "@/lib/content";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,11 +18,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const project = getCaseStudy(slug);
   if (!project) return {};
   return {
-    title: project.name,
+    title: project.searchTitle,
     description: project.summary,
     alternates: { canonical: `/projects/${project.slug}/` },
     openGraph: {
-      title: `${project.name} — ${project.tagline}`,
+      title: `${project.searchTitle} · ${profile.name}`,
       description: project.summary,
       type: "article",
       url: `/projects/${project.slug}/`,
@@ -30,13 +31,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
           url: "/og.png",
           width: 1200,
           height: 630,
-          alt: `${project.name} — ${project.tagline}`,
+          alt: "Muhammad Shaheer portfolio",
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${project.name} — ${project.tagline}`,
+      title: `${project.searchTitle} · ${profile.name}`,
       description: project.summary,
       images: ["/og.png"],
     },
@@ -50,7 +51,20 @@ export default async function ProjectPage({ params }: PageProps) {
 
   return (
     <article className="cs">
-      <Link className="cs-back" href="/projects">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "TechArticle",
+            headline: project.searchTitle,
+            description: project.summary,
+            mainEntityOfPage: `${profile.site}/projects/${project.slug}/`,
+            author: { "@id": `${profile.site}/#person` },
+          }).replaceAll("<", "\\u003c"),
+        }}
+      />
+      <Link className="cs-back" href="/projects/">
         <ArrowLeft />
         All projects
       </Link>
@@ -59,7 +73,7 @@ export default async function ProjectPage({ params }: PageProps) {
         {project.logo ? (
           <Image
             className="cs-logo"
-            src={project.logo}
+            src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${project.logo}`}
             alt={`${project.name} logo`}
             width={432}
             height={272}
@@ -69,6 +83,7 @@ export default async function ProjectPage({ params }: PageProps) {
         <h1 className="cs-title">{project.name}</h1>
         <p className="cs-tagline">{project.tagline}</p>
         <p className="cs-lede">{project.summary}</p>
+        <p className="cs-byline">By <Link className="evidence-link" href="/#about">{profile.name}</Link></p>
 
         <div className="cs-meta">
           <span className="tag">{project.status}</span>

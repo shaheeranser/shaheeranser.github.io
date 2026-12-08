@@ -4,7 +4,7 @@ import { certifications, education, roles } from "@/lib/content";
 export function Experience() {
   return (
     <section className="sect" id="experience">
-      <SectionHeader index="02" eyebrow="experience" title="Where I've" accent="worked." />
+      <SectionHeader title="Experience" />
 
       <div className="timeline">
         {roles.map((role) => (
@@ -29,11 +29,9 @@ export function Experience() {
                 ))}
               </ul>
 
-              <ul className="chips">
-                {role.stack.map((tech) => (
-                  <li key={tech}>{tech}</li>
-                ))}
-              </ul>
+              {role.evidence ? (
+                <a className="evidence-link" href={role.evidence.href}>{role.evidence.label}</a>
+              ) : null}
             </div>
           </article>
         ))}
@@ -41,7 +39,7 @@ export function Experience() {
 
       <div className="credentials">
         <div>
-          <h3 className="mini-head">education</h3>
+          <h3 className="mini-head">Education</h3>
           <div className="cred-list">
             {education.map((entry) => (
               <div className="cred" key={entry.degree}>
@@ -56,7 +54,7 @@ export function Experience() {
         </div>
 
         <div>
-          <h3 className="mini-head">certifications</h3>
+          <h3 className="mini-head">Certifications</h3>
           <div className="cred-list">
             {certifications.map((cert) => (
               <div className="cred" key={cert.name}>

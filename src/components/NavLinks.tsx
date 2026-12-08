@@ -47,16 +47,13 @@ export function NavLinks() {
 
   return (
     <nav className="site-nav" aria-label="Sections">
-      {navSections.map((item, index) => (
+      {navSections.map((item) => (
         <Link
           className="site-nav-link"
           href={`/#${item.id}`}
           key={item.id}
           aria-current={onHome && active === item.id ? "location" : undefined}
         >
-          <span className="site-nav-num" aria-hidden="true">
-            {String(index + 1).padStart(2, "0")}
-          </span>
           {item.label}
         </Link>
       ))}

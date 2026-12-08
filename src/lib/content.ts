@@ -5,8 +5,8 @@ export const profile = {
   handle: "shaheeranser",
   host: "shaheeranser.me",
   site: "https://shaheeranser.me",
-  role: "Full-Stack Software Engineer",
-  focus: "Cloud & DevOps, Systems",
+  role: "Software Engineer",
+  positioning: "Software Engineer · Backend & Infrastructure",
   location: "Lahore, Pakistan",
   timezone: "UTC+05:00",
   email: "hello@shaheeranser.me",
@@ -16,14 +16,13 @@ export const profile = {
   linkedin: "https://linkedin.com/in/shaheeranser",
   medium: "https://medium.com/@shaheer.anser",
   resume: `${basePath}/resume.pdf`,
-  availability: "Available for full-time & contract — remote or relocation",
-  availabilityShort: "Open to full-time & contract",
+  availability: "Open to full-time roles and scoped contract work",
 } as const;
 
 export const navSections = [
   { id: "work", label: "Work" },
   { id: "experience", label: "Experience" },
-  { id: "stack", label: "Stack" },
+  { id: "stack", label: "Capabilities" },
   { id: "contact", label: "Contact" },
 ] as const;
 
@@ -34,7 +33,7 @@ export type Role = {
   date: string;
   level: "active" | "log";
   bullets: string[];
-  stack: string[];
+  evidence?: { label: string; href: string };
 };
 
 export const roles: Role[] = [
@@ -46,9 +45,8 @@ export const roles: Role[] = [
     level: "active",
     bullets: [
       "Founding engineer on an invoicing platform for European SMEs; took it from an empty repository to a deployed service.",
-      "Currently maintain the product and its deployment workflow.",
+      "Responsible for data models, API development, and the deployment workflow.",
     ],
-    stack: ["Next.js", "FastAPI", "PostgreSQL", "Docker", "GitHub Actions"],
   },
   {
     company: "Alpha Network",
@@ -58,164 +56,83 @@ export const roles: Role[] = [
     level: "log",
     bullets: [
       "Fine-tuned DistilBERT and FlanT5 to build an AI customer-support chatbot for intent classification and response generation.",
-      "Synthetically expanded the training corpus to lift intent coverage against sparse support logs.",
+      "Expanded the training data with synthetic examples for intents with few support logs.",
     ],
-    stack: ["Python", "Transformers", "DistilBERT", "FlanT5"],
+    evidence: { label: "Support chatbot source", href: "https://github.com/shaheeranser/AI-Customer-Support-Chatbot" },
+  },
+  {
+    company: "Lookvisa",
+    title: "Backend Developer",
+    location: "Commercial engagement",
+    date: "Nov 2024 – Feb 2025",
+    level: "log",
+    bullets: [
+      "Designed core API contracts and data models for a visa investment platform.",
+    ],
   },
 ];
 
-export type RepoStats = {
-  stars: number;
-  forks: number;
-};
-
-export type WorkItem = {
-  name: string;
-  tag: string;
-  tone: "merged" | "open" | "live" | "";
-  sub: string;
-  href: string;
-  /** Internal route (case study) rather than an external link. */
-  internal?: boolean;
-  /** Key into the build-time GitHub stats map. */
-  repo?: string;
-  /** Short, honest context shown on project cards. */
-  meta?: string;
-  /** Tools and concepts involved, shown as chips. */
-  stack?: string[];
-};
-
-export const projects: WorkItem[] = [
+export const engineeringExamples = [
   {
-    name: "Lookvisa",
-    tag: "commercial",
-    tone: "live",
-    sub: "A visa platform: designed the core API architecture and data models as backend developer.",
-    href: "https://lookvisa.com",
-    meta: "Backend · Nov 2024 — Feb 2025",
-    stack: ["Backend", "API design", "Data models"],
+    name: "Relaybox",
+    description: "Self-hosted webhook delivery with signed requests, exponential backoff, and a record of each delivery attempt.",
+    href: "https://github.com/shaheeranser/relaybox",
+    status: "Open-source project",
   },
   {
-    name: "Invoicing portal",
-    tag: "product",
-    tone: "live",
-    sub: "An invoicing platform for European SMEs: built end to end from an empty repo to a deployed service.",
-    href: "https://invoice.inspirit360.eu",
-    meta: "Founding engineer · 2026 — present",
-    stack: ["Next.js", "FastAPI", "PostgreSQL", "Docker"],
-  },
-  {
-    name: "Exam Proctoring Platform",
-    tag: "case study",
-    tone: "",
-    sub: "For schools running online exams: browser-based proctoring with nothing to install and no video leaving the device.",
-    href: "/projects/exam-proctor",
-    internal: true,
-    meta: "Final-year project · piloted",
-    stack: ["LTI 1.3", "TypeScript", "React", "Express", "MongoDB"],
-  },
-  {
-    name: "watcher",
-    tag: "case study",
-    tone: "",
-    sub: "For developers running services: tails logs and explains crashes with a local LLM, with no cloud calls.",
-    href: "/projects/watcher",
-    internal: true,
-    repo: "watcher",
-    meta: "Demoed at AI Tinkerers Lahore · Oct 2026",
-    stack: ["Go", "Ollama", "SQLite", "systemd"],
-  },
-];
-
-export const opensource: WorkItem[] = [
-  {
-    name: "CI/CD & Kubernetes Pipeline",
-    tag: "pipeline",
-    tone: "",
-    sub: "shaheeranser/github-actions-demo · builds and pushes to Azure Container Registry, then deploys to AKS with per-PR staging.",
+    name: "Kubernetes CI/CD pipeline",
+    description: "A GitHub Actions demo that creates per-PR staging namespaces in Azure Kubernetes Service, runs smoke tests, and tears them down.",
     href: "https://github.com/shaheeranser/github-actions-demo",
+    status: "Infrastructure demo",
   },
+];
+
+export const contributions = [
   {
-    name: "reamify",
-    tag: "library",
-    tone: "",
-    sub: "shaheeranser/reamify · streams large PDF tables into XLSX with bounded memory.",
-    href: "https://github.com/shaheeranser/reamify",
-    repo: "reamify",
-  },
-  {
-    name: "hijri-api",
-    tag: "data",
-    tone: "",
-    sub: "pakistan-hijri/hijri-api · verified, auditable Hijri month starts for Pakistan, served as static JSON.",
-    href: "/projects/hijri-api",
-    internal: true,
-    repo: "hijri-api",
-  },
-  {
-    name: "Rotation-aware table-cell hit-testing for slides",
-    tag: "merged",
-    tone: "merged",
-    sub: "genspark-ai/genoffice · pull request #171",
+    name: "GenOffice",
+    description: "Fixed pointer hit-testing and editor placement for rotated tables in slides. Added regression tests.",
     href: "https://github.com/genspark-ai/genoffice/pull/171",
-    repo: "genoffice",
+    status: "Merged PR",
   },
   {
-    name: "perf(tables): cut chart detection off quadratic paths",
-    tag: "open pr",
-    tone: "open",
-    sub: "firecrawl/pdf-inspector · pull request #613",
+    name: "Hijri API",
+    description: "Fixed the boundary between confirmed and predicted calendar months.",
+    href: "https://github.com/pakistan-hijri/hijri-api/pull/24",
+    status: "Merged PR",
+  },
+  {
+    name: "pdf-inspector",
+    description: "Proposed changes to avoid quadratic work during chart detection and layout analysis.",
     href: "https://github.com/firecrawl/pdf-inspector/pull/613",
+    status: "Proposed PR",
   },
 ];
 
-export type SkillGroup = {
-  label: string;
-  note: string;
-  items: string[];
+export const capabilities = [
+  {
+    label: "Backend and data",
+    note: "API design, data modeling, and integrations that need reliable delivery and retry behavior.",
+    example: { label: "Relaybox webhook delivery", href: "https://github.com/shaheeranser/relaybox" },
+  },
+  {
+    label: "Deployment and CI/CD",
+    note: "Containerized services, pipeline automation, and staging environments that can be recreated for each change.",
+    example: { label: "Kubernetes staging pipeline", href: "https://github.com/shaheeranser/github-actions-demo" },
+  },
+  {
+    label: "Applied AI",
+    note: "Integrating models into existing workflows, including local inference for incident explanations and browser-based detection.",
+    example: { label: "Watcher crash analysis", href: "/projects/watcher/" },
+  },
+];
+
+export const watcherTalk = {
+  title: "Watcher: Self-Hosted Crash Explanations",
+  date: "2026-10-24",
+  label: "October 24, 2026",
+  event: "AI Tinkerers Lahore",
+  href: "https://lahore.aitinkerers.org/p/ai-tinkerers-lahore-october-24-2026",
 };
-
-export const skills: SkillGroup[] = [
-  {
-    label: "Languages",
-    note: "what I reach for first",
-    items: ["TypeScript", "JavaScript", "Python", "Go", "SQL"],
-  },
-  {
-    label: "Frontend",
-    note: "interfaces that stay out of the way",
-    items: ["React", "Next.js", "Vite", "Tailwind CSS"],
-  },
-  {
-    label: "Backend",
-    note: "APIs, models, and the seams between",
-    items: ["Node.js", "Express", "FastAPI", "REST"],
-  },
-  {
-    label: "Data",
-    note: "where the state actually lives",
-    items: ["PostgreSQL", "MongoDB", "MySQL", "SQLite"],
-  },
-  {
-    label: "Cloud & DevOps",
-    note: "from commit to running service",
-    items: [
-      "AWS",
-      "Azure",
-      "Docker",
-      "Kubernetes",
-      "GitHub Actions",
-      "Caddy",
-      "MinIO",
-      "Git",
-    ],
-  },
-  {
-    label: "Data & ML",
-    note: "models running close to the metal",
-    items: ["TensorFlow", "TensorFlow.js", "NumPy", "Pandas", "Scikit-learn", "Ollama"],
-  },
-];
 
 export const education = [
   {
@@ -223,7 +140,7 @@ export const education = [
     school: "Riphah International University",
     date: "2024 — 2026",
     detail:
-      "CGPA 3.71/4.0 · exchange semester at Multimedia University (MMU), Cyberjaya, Malaysia (Apr–Jul 2026).",
+      "Graduated in 2026. CGPA 3.71/4.0. Exchange semester at Multimedia University (MMU), Cyberjaya, Malaysia (Apr–Jul 2026).",
   },
   {
     degree: "Associate Degree, Computer Science",
